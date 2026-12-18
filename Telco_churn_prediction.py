@@ -82,3 +82,25 @@ preds_tuned = np.where(proba >= THRESHOLD, "Yes", "No")
 print(f"--- Threshold {THRESHOLD} ---")
 print(confusion_matrix(y_valid, preds_tuned))
 print(classification_report(y_valid, preds_tuned))
+
+
+
+# Cross Validation
+from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.metrics import roc_auc_score
+
+y_num = (y == "Yes").astype(int) # cross validate requires to know positive one and by default 1 is positive in sklearn
+
+# 5 fold cross-validation (default 0.5 cutoff)
+cv = StratifiedKFold(n_splits = 5, shuffle = True, random_state = 0)
+metrics = ["accuracy", "recall", "precision", "roc_auc"]
+results = cross_validate(my_pipeline, X, y_num, cv = cv, scoring = metrics)
+
+for m in metrics:
+    scores = results[f"test_{m}"]
+    print(f"{m}: {scores.mean():.3f} (+/- {scores.std():.3f})")
+
+# ROC -AUC on the validation set
+y_valid_num = (y_valid == "Yes").astype(int)
+print("Validation ROC-AUC:", roc_auc_score(y_valid_num, proba))
+
